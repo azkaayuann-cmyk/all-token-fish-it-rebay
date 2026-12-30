@@ -1,20 +1,129 @@
+
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALL TOKEN FISH IT & REBAY</title><link rel="stylesheet" href="/style.css"></head>
-<body><div class="shell">
-<header><div><div class="eyebrow">LIVE AUCTION CONTROL CENTER</div><h1>ALL TOKEN <span>FISH IT & REBAY</span></h1></div><div id="status" class="pill">BELUM DIMULAI</div></header>
-<main class="layout">
-<section class="panel mainpanel"><div class="panelhead"><h2>HARGA TERTINGGI</h2><span class="live-dot"></span></div>
-<div class="price" id="price">BELUM ADA PENAWARAN</div>
-<div class="leader" id="leader">Menunggu bid pertama…</div>
-<div class="stats"><div><small>OB</small><b id="obView">5K</b></div><div><small>KB</small><b id="kbView">1K</b></div><div><small>BIN</small><b id="binView">100K</b></div></div>
-<div class="timerbox"><small>SISA WAKTU</small><strong id="timer">00:00</strong><span id="timerHint">Timer belum dimulai</span></div>
-<div class="actions"><button class="primary" onclick="action('/api/start')">▶ MULAI LELANG</button><button onclick="action('/api/pause')">Ⅱ PAUSE</button><button onclick="action('/api/resume')">▶ LANJUT</button><button class="danger" onclick="action('/api/close')">CLOSE LELANG</button><button class="ghost" onclick="action('/api/reset')">RESET</button></div>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALL TOKEN FISH IT & REBAY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d17;color:#f4f6ff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+h1{font-size:25px;margin:8px 0}h1 span{color:#54e4d0}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#8290a9}
+.panel{background:#131b2b;border:1px solid #26334a;border-radius:17px;padding:20px;margin-bottom:18px}
+h2{font-size:15px;margin:0 0 17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+input,textarea{width:100%;background:#0a1220;color:white;border:1px solid #34445e;border-radius:9px;padding:12px;margin:7px 0 13px}
+label{font-size:12px;color:#aab8ce}
+button{background:#263650;color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer;margin:4px}
+button.primary{background:#19bda9;color:#071b1b}
+button.danger{background:#a83b55}
+button:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:#91a1ba;font-size:12px}
+.pill{padding:9px 13px;border-radius:20px;background:#28354a;font-size:12px}
+.price{font-size:clamp(30px,6vw,54px);font-weight:800;color:#54e4d0;margin:15px 0}
+.timer{font-size:42px;font-weight:bold;margin:10px 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.stat{background:#0b1423;padding:13px;border-radius:10px;flex:1;min-width:85px}
+.stat small{display:block;color:#91a1ba;margin-bottom:7px}
+.stat b{font-size:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.hidden{display:none!important}
+.bid,.chat{padding:11px;border-bottom:1px solid #29364b;display:flex;justify-content:space-between;gap:12px}
+.bid strong{color:#54e4d0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#263650;padding:13px 20px;border-radius:10px;display:none;z-index:5}
+a{color:#54e4d0}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><div class="eyebrow">LIVE AUCTION CONTROL CENTER</div><h1>ALL TOKEN <span>FISH IT & REBAY</span></h1></div>
+ <div class="pill" id="status">BELUM MASUK ROOM</div>
+</header>
+
+<section class="panel" id="lobby">
+ <h2>BUAT ROOM / GABUNG ROOM</h2>
+ <p class="muted">Buat room baru sebagai host atau masukkan kode room yang sudah diberikan.</p>
+ <div class="row">
+  <button class="primary" id="createRoom">＋ BUAT ROOM BARU</button>
+  <div><input id="roomCode" placeholder="Masukkan kode room" maxlength="8"></div>
+  <button id="joinRoom">GABUNG ROOM</button>
+ </div>
 </section>
-<aside class="panel"><div class="panelhead"><h2>PENGATURAN HOST</h2><span class="muted">ADMIN</span></div>
-<form id="settings"><label>OPEN BID (OB)<input name="ob" type="number" min="1" value="5" required></label><label>KELIPATAN BID (KB)<input name="kb" type="number" min="1" value="1" required></label><label>BUY IT NOW (BIN)<input name="bin" type="number" min="1" value="100" required></label><label>DURASI TIMER (DETIK)<input name="duration" type="number" min="1" value="60" required></label><label>SYARAT BID<textarea name="rules">Bid harus lebih tinggi dari harga tertinggi dan mengikuti kelipatan KB.</textarea></label><button class="primary full">SIMPAN PENGATURAN</button></form>
-<div class="overlaylink"><small>LINK OVERLAY OBS / TIKTOK LIVE STUDIO</small><code id="overlayUrl"></code><button onclick="copyOverlay()">SALIN LINK OVERLAY</button></div>
-<div class="notice">Mode demo aktif. Bid uji coba dapat dikirim melalui endpoint /api/bid. Koneksi komentar TikTok LIVE belum dihubungkan.</div>
-</aside>
-<section class="panel history"><div class="panelhead"><h2>RIWAYAT BID</h2><span id="bidCount" class="muted">0 BID</span></div><div id="bids" class="bids"><div class="empty">Belum ada penawaran.</div></div></section>
-</main><footer>ALL TOKEN FISH IT & REBAY <span>•</span> LIVE AUCTION</footer></div><div id="toast"></div>
-<script src="/socket.io/socket.io.js"></script><script src="/app.js"></script></body></html>
+
+<section id="dashboard" class="hidden">
+ <section class="panel">
+  <div class="row">
+   <div><div class="muted">KODE ROOM</div><h2 id="roomLabel">-</h2></div>
+   <div><div class="muted">AKSES</div><h2 id="roleLabel">PENONTON</h2></div>
+  </div>
+  <button id="copyRoom">SALIN KODE ROOM</button>
+  <button id="leaveRoom">KELUAR ROOM</button>
+ </section>
+
+ <div class="grid">
+  <section class="panel">
+   <h2>HARGA TERTINGGI</h2>
+   <div class="price" id="price">BELUM ADA BID</div>
+   <div id="leader" class="muted">Menunggu bid pertama...</div>
+   <div class="stats">
+    <div class="stat"><small>OB</small><b id="obView">-</b></div>
+    <div class="stat"><small>KB</small><b id="kbView">-</b></div>
+    <div class="stat"><small>BIN</small><b id="binView">-</b></div>
+   </div>
+   <div class="muted">SISA WAKTU</div>
+   <div class="timer" id="timer">00:00</div>
+   <div class="muted" id="timerHint">Timer belum berjalan</div>
+   <div id="hostActions" class="hidden">
+    <hr>
+    <button class="primary" id="start">▶ MULAI</button>
+    <button id="pause">Ⅱ PAUSE</button>
+    <button id="resume">▶ LANJUT</button>
+    <button class="danger" id="close">CLOSE</button>
+    <button id="reset">RESET</button>
+   </div>
+  </section>
+
+  <section class="panel" id="hostPanel">
+   <h2>PENGATURAN HOST</h2>
+   <div id="hostOnly" class="hidden">
+    <form id="settings">
+     <label>OPEN BID (OB)</label><input name="ob" type="number" min="1" value="5" required>
+     <label>KELIPATAN BID (KB)</label><input name="kb" type="number" min="1" value="1" required>
+     <label>BUY IT NOW (BIN)</label><input name="bin" type="number" min="1" value="100" required>
+     <label>DURASI TIMER (DETIK)</label><input name="duration" type="number" min="1" value="60" required>
+     <label>SYARAT BID</label><textarea name="rules">Bid harus lebih tinggi dan mengikuti kelipatan KB.</textarea>
+     <button class="primary" type="submit">SIMPAN PENGATURAN</button>
+    </form>
+    <hr>
+    <h2>KONEKSI TIKTOK LIVE</h2>
+    <label>USERNAME TIKTOK (tanpa @)</label>
+    <input id="tiktokUsername" placeholder="username_tiktok">
+    <button class="primary" id="connectTikTok">HUBUNGKAN LIVE</button>
+    <button id="disconnectTikTok">PUTUSKAN</button>
+    <p class="muted" id="tiktokStatus">Belum terhubung</p>
+   </div>
+   <p class="muted" id="viewerInfo">Pengaturan dan koneksi TikTok hanya tersedia untuk pemilik room.</p>
+  </section>
+ </div>
+
+ <div class="grid">
+  <section class="panel"><h2>RIWAYAT BID</h2><div id="bids">Belum ada bid.</div></section>
+  <section class="panel"><h2>CHAT TIKTOK LIVE</h2><div id="chats">Belum ada chat.</div></section>
+ </div>
+ <section class="panel">
+  <h2>LINK OVERLAY</h2>
+  <p class="muted" id="overlayLink">Overlay room akan disiapkan pada langkah berikutnya.</p>
+ </section>
+</section>
+</div>
+<div id="toast"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
