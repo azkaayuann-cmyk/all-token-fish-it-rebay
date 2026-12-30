@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALL TOKEN FISH IT & REBAY</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="shell">
+<header><div><div class="eyebrow">LIVE AUCTION CONTROL CENTER</div><h1>ALL TOKEN <span>FISH IT & REBAY</span></h1></div><div id="status" class="pill">BELUM DIMULAI</div></header>
+<main class="layout">
+<section class="panel mainpanel"><div class="panelhead"><h2>HARGA TERTINGGI</h2><span class="live-dot"></span></div>
+<div class="price" id="price">BELUM ADA PENAWARAN</div>
+<div class="leader" id="leader">Menunggu bid pertama…</div>
+<div class="stats"><div><small>OB</small><b id="obView">5K</b></div><div><small>KB</small><b id="kbView">1K</b></div><div><small>BIN</small><b id="binView">100K</b></div></div>
+<div class="timerbox"><small>SISA WAKTU</small><strong id="timer">00:00</strong><span id="timerHint">Timer belum dimulai</span></div>
+<div class="actions"><button class="primary" onclick="action('/api/start')">▶ MULAI LELANG</button><button onclick="action('/api/pause')">Ⅱ PAUSE</button><button onclick="action('/api/resume')">▶ LANJUT</button><button class="danger" onclick="action('/api/close')">CLOSE LELANG</button><button class="ghost" onclick="action('/api/reset')">RESET</button></div>
+</section>
+<aside class="panel"><div class="panelhead"><h2>PENGATURAN HOST</h2><span class="muted">ADMIN</span></div>
+<form id="settings"><label>OPEN BID (OB)<input name="ob" type="number" min="1" value="5" required></label><label>KELIPATAN BID (KB)<input name="kb" type="number" min="1" value="1" required></label><label>BUY IT NOW (BIN)<input name="bin" type="number" min="1" value="100" required></label><label>DURASI TIMER (DETIK)<input name="duration" type="number" min="1" value="60" required></label><label>SYARAT BID<textarea name="rules">Bid harus lebih tinggi dari harga tertinggi dan mengikuti kelipatan KB.</textarea></label><button class="primary full">SIMPAN PENGATURAN</button></form>
+<div class="overlaylink"><small>LINK OVERLAY OBS / TIKTOK LIVE STUDIO</small><code id="overlayUrl"></code><button onclick="copyOverlay()">SALIN LINK OVERLAY</button></div>
+<div class="notice">Mode demo aktif. Bid uji coba dapat dikirim melalui endpoint /api/bid. Koneksi komentar TikTok LIVE belum dihubungkan.</div>
+</aside>
+<section class="panel history"><div class="panelhead"><h2>RIWAYAT BID</h2><span id="bidCount" class="muted">0 BID</span></div><div id="bids" class="bids"><div class="empty">Belum ada penawaran.</div></div></section>
+</main><footer>ALL TOKEN FISH IT & REBAY <span>•</span> LIVE AUCTION</footer></div><div id="toast"></div>
+<script src="/socket.io/socket.io.js"></script><script src="/app.js"></script></body></html>
