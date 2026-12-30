@@ -172,6 +172,10 @@ function requireHost(req, res, room) {
   return true;
 }
 
+app.get("/overlay/:id", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "overlay.html"));
+});
+
 app.get("/healthz", (_req, res) => {
   res.json({ ok: true, rooms: rooms.size });
 });
