@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "description": "Live auction dashboard and OBS overlay",
-  "main": "server.js",
+  "main": "server.cjs",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.cjs"
   },
   "dependencies": {
     "express": "^4.21.2",
     "socket.io": "^4.8.1",
-    "tiktok-live-connector": "^2.1.0"
+    "tiktok-live-connector": "^2.6.0"
   }
 }
